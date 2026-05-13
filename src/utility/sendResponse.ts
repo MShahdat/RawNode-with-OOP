@@ -1,47 +1,63 @@
 
-import type { Req, Res } from "../type/type";
 
-export const sendResponse = <T> (res : Res, statusCode : number, success : boolean, message : string, data? : T) => {
+import type { Order, Req, Res } from "../type/type";
+
+
+//& success response
+export const successResponse = <T> (res : Res, message : string, data : T) => {
 
   const response = {
-    success,
+    success : true,
     message,
-    statusCode,
+    statusCode : 200,
     data
   }
 
-  res.writeHead(statusCode, {'content-type': 'application/json'})
+  res.writeHead(200, {'content-type': 'application/json'})
   res.end(JSON.stringify(response))
 }
 
 
 
-export const extractRequestInfo = async <T> (req: Req) => {
-  const params = req.url?.split('/').filter(Boolean) ?? []
-  const body = req.method === "POST" || req.method === "PUT" || req.method === 'PATHCH' ? await bodyParse<T>(req) : null
-  return {
-    url: req.url ?? '/',
-    params,
-    method: req.method,
-    body
+//& Invalid information response
+export const invalidResponse = <T> (res : Res, message : string) => {
+
+  const response = {
+    success : false,
+    message,
+    statusCode : 400,
   }
+
+  res.writeHead(400, {'content-type': 'application/json'})
+  res.end(JSON.stringify(response))
 }
 
 
 
+//& Internal server error response
+export const errorResponse = <T> (res : Res, message : string) => {
+  const response = {
+    success : false,
+    message,
+    statusCode : 500,
+  }
 
-const bodyParse = <T> (req: Req) : Promise<T | null> => {
-  return new Promise((resolve, reject) => {
-    let body = ''
-    req.on("data", (chunk) => {
-      body += chunk;
-    })
-    req.on("end", () => {
-      try {
-        resolve(JSON.parse(body))
-      } catch (error) {
-        reject(error)
-      }
-    })
-  })
+  res.writeHead(500, {'content-type': 'application/json'})
+  res.end(JSON.stringify(response))
 }
+
+
+//& not found response
+export const notFoundResponse =(res : Res) => {
+
+  const response = {
+    success : false,
+    message : 'Not found!',
+    statusCode : 404
+  }
+
+  res.writeHead(404, {'content-type': 'application/json'})
+  res.end(JSON.stringify(response))
+}
+
+
